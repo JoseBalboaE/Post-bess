@@ -14,6 +14,8 @@ logger = logging.getLogger("Post-Proceso BESS")
 class ProcessResult:
     new_gen_values: TDataParams
     new_load_values: TDataParams
+    aux_gen_new: TDataParams
+    aux_load_new: TDataParams
     aux_gen_data: AuxParams
     aux_load_data: AuxParams
 
@@ -109,6 +111,8 @@ class BessProcess:
         # new empty list to capture data
         new_gen_values: list[TDataParams] = list()
         new_load_values: list[TDataParams] = list()
+        aux_gen_new: list[TDataParams] = list()
+        aux_load_new: list[TDataParams] = list()
         aux_gen_params: list[AuxParams] = list()
         aux_load_params: list[AuxParams] = list()
 
@@ -127,6 +131,8 @@ class BessProcess:
             period_id = index + 1
             new_gen_values.append(TDataParams(new_gen_val, prim_gen_key.key_id, period_id))
             new_load_values.append(TDataParams(new_load_val, prim_load_key.key_id, period_id))
+            aux_gen_new.append(TDataParams(0.0, aux_gen_key.key_id, period_id))
+            aux_load_new.append(TDataParams(0.0, aux_load_key.key_id, period_id))
 
             aux_gen_params.append(
                 AuxParams(auxiliary_bat.object_id, auxiliary_bat.name, "Generation", period_id, aux_gen)
@@ -139,4 +145,6 @@ class BessProcess:
         end_loop = time.perf_counter()
         logger.debug(f"BESS LOGIC -- loop end: {end_loop - start_loop:.1f} seconds")
         logger.debug("------------------------------------")
-        return ProcessResult(new_gen_values, new_load_values, aux_gen_params, aux_load_params)
+        return ProcessResult(
+            new_gen_values, new_load_values, aux_gen_new, aux_load_new, aux_gen_params, aux_load_params
+        )

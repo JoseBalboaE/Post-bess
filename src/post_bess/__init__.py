@@ -212,6 +212,8 @@ def main() -> None:
         # logger.info(f"new_load: process {len(process_results.new_load_values)} total values")
         accdb.insert_data(process_results.new_gen_values)
         accdb.insert_data(process_results.new_load_values)
+        accdb.insert_data(process_results.aux_gen_new)
+        accdb.insert_data(process_results.aux_load_new)
         accdb.insert_aux_batteries(process_results.aux_gen_data)
         accdb.insert_aux_batteries(process_results.aux_load_data)
         loop_elapsed = time.perf_counter() - loop_start

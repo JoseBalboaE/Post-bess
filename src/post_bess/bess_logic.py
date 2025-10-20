@@ -127,7 +127,7 @@ class BessProcess:
         ):
             net_value = (prim_gen + aux_gen) - (prim_load + aux_load)
             new_gen_val = net_value if net_value > 0 else 0
-            new_load_val = net_value if net_value < 0 else 0
+            new_load_val = -net_value if net_value < 0 else 0
             period_id = index + 1
             new_gen_values.append(TDataParams(new_gen_val, prim_gen_key.key_id, period_id))
             new_load_values.append(TDataParams(new_load_val, prim_load_key.key_id, period_id))

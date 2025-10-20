@@ -12,6 +12,10 @@ logger = logging.getLogger("Post-Proceso BESS")
 
 @dataclass
 class ProcessResult:
+    """
+    Estructura de salida de datos del proceso
+    """
+
     new_gen_values: TDataParams
     new_load_values: TDataParams
     aux_gen_new: TDataParams
@@ -22,6 +26,10 @@ class ProcessResult:
 
 @dataclass
 class BessProcess:
+    """
+    Clase que agrupa la lógica de negocio del proceso
+    """
+
     plx: ApiPlexos
     battery_collection: TCollection
     gen_property: TProperty
@@ -82,11 +90,26 @@ class BessProcess:
         return load_key
 
     def process_bess(self, primary_bat: TObject, auxiliary_bat: TObject) -> ProcessResult:
+        """
+        Función con la lógica de cálculo.
+        1. Para cada objecto batería se extrae si llave de generación y carga
+        2. para cada llave de generación y carga se extraen sus datos (vector)
+        3. Para cada set de datos gen-load-prim-aux se realiza el siguiente calculo:
+        3.1 neto = (gen_prim + gen_aux) - (load_prim + load_aux)
+        3.2 si neto > 0 => gen = neto y load = 0
+        3.3 si neto < 0 => gen = 0 y load = -neto
+        3.4 si neto = 0 => gen = 0 y load = 0
+        4. Actualizan datos de bateria primario con gen y load nuevos
+        5. Actualizan datos de bateria auxiliar con gen y load en 0
+        6. Guardan datos de batería auxiliar gen y load originales en nueva tabla "aux_batteries"
+        7. Returno estructura con los puntos 4 a 6
+        """
         start = time.perf_counter()
         logger.debug("------------------------------------")
         logger.debug("BESS LOGIC -- INIT process_bess function")
         logger.debug(f"BESS LOGIC -- primary bat:   {primary_bat}")
         logger.debug(f"BESS LOGIC -- auxiliary bat: {auxiliary_bat}")
+
         # GET key from objects
         aux_gen_key = self.get_gen_key(auxiliary_bat)
         aux_load_key = self.get_load_key(auxiliary_bat)
@@ -138,9 +161,6 @@ class BessProcess:
                 AuxParams(auxiliary_bat.object_id, auxiliary_bat.name, "Generation", period_id, aux_gen)
             )
             aux_load_params.append(AuxParams(auxiliary_bat.object_id, auxiliary_bat.name, "Load", period_id, aux_load))
-            # logger.debug(
-            #     f"new_gen_data: ({prim_gen_key.key_id}, {period_id}, {new_gen_val}) -- prim: {prim_gen}, aux: {aux_load}"
-            # )
 
         end_loop = time.perf_counter()
         logger.debug(f"BESS LOGIC -- loop end: {end_loop - start_loop:.1f} seconds")

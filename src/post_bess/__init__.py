@@ -60,119 +60,11 @@ class DirConfig:
         assert accdb_path.is_file(), f"ERROR: path is not file: {accdb_path}"
         return cls(base_folder=base_dir, zip_path=zip_path, accdb_path=accdb_path)
 
-
-# @dataclass
-# class ProcessResult:
-#     new_gen_values: TDataParams
-#     new_load_values: TDataParams
-#     aux_gen_data: AuxParams
-#     aux_load_data: AuxParams
-
-
-# @dataclass
-# class BessProcess:
-#     plx: ApiPlexos
-#     battery_collection: TCollection
-#     gen_property: TProperty
-#     load_property: TProperty
-#     batteries: dict[str, TObject]
-
-#     @classmethod
-#     def from_plexos(cls, plx: ApiPlexos) -> Self:
-#         c_systembatteries = plx.get_collection("System", "Battery")
-#         # logger.debug(f"collection: {c_systembatteries}")
-
-#         p_gen = plx.get_property(c_systembatteries, "Generation")
-#         # logger.debug(f"property_gen: {p_gen}")
-
-#         p_load = plx.get_property(c_systembatteries, "Load")
-#         # logger.debug(f"property_load: {p_load}")
-
-#         batteries = plx.get_objects_by_class("Battery")
-#         return cls(
-#             plx=plx,
-#             battery_collection=c_systembatteries,
-#             gen_property=p_gen,
-#             load_property=p_load,
-#             batteries=batteries,
-#         )
-
-#     def iter_aux_batteries(self) -> Iterator[TObject]:
-#         for bat_name, bat_obj in self.batteries.items():
-#             if bat_name.endswith("_AUX"):
-#                 yield bat_obj
-
-#     def get_primary_battery(self, aux_bat: TObject) -> TObject:
-#         prim_bat_name = aux_bat.name[:-4]
-#         return self.batteries[prim_bat_name]
-
-#     def get_gen_key(self, bat: TObject) -> TKey:
-#         # logger.debug(f"get_gen_key(object_id: {bat})")
-
-#         membership = self.plx.get_object_membership(bat, self.battery_collection)
-#         # logger.debug(f"membership: {membership}")
-
-#         gen_key = self.plx.get_key(self.gen_property, membership)
-#         # logger.debug(f"return key: {gen_key}")
-#         return gen_key
-
-#     def get_load_key(self, bat: TObject) -> TKey:
-#         # logger.debug(f"get_load_key(object_id: {bat})")
-
-#         membership = self.plx.get_object_membership(bat, self.battery_collection)
-#         # logger.debug(f"membership: {membership}")
-
-#         load_key = self.plx.get_key(self.load_property, membership)
-#         # logger.debug(f"return key: {load_key}")
-#         return load_key
-
-#     def process_new_values(self, primary_bat: TObject, auxiliary_bat: TObject) -> ProcessResult:
-#         # logger.debug(f"process_new_values(primary_bat: {primary_bat}, auxiliary_bat: {auxiliary_bat})")
-#         # GET key from objects
-#         aux_gen_key = self.get_gen_key(auxiliary_bat)
-#         aux_load_key = self.get_load_key(auxiliary_bat)
-#         prim_gen_key = self.get_gen_key(primary_bat)
-#         prim_load_key = self.get_load_key(primary_bat)
-
-#         # GET data from keys
-#         prim_gen_data: list[float] = self.plx.get_key_data(prim_gen_key)
-#         aux_gen_data: list[float] = self.plx.get_key_data(aux_gen_key)
-#         prim_load_data: list[float] = self.plx.get_key_data(prim_load_key)
-#         aux_load_data: list[float] = self.plx.get_key_data(aux_load_key)
-
-#         assert len(prim_gen_data) == len(aux_gen_data), "ERROR: primary data and auxiliary data with different length"
-#         assert len(prim_load_data) == len(aux_load_data), "ERROR: primary data and auxiliary data with different length"
-#         assert len(prim_gen_data) == len(aux_load_data), "ERROR: len data does not match"
-
-#         # new empty list to capture data
-#         new_gen_values: list[TDataParams] = list()
-#         new_load_values: list[TDataParams] = list()
-#         aux_gen_params: list[AuxParams] = list()
-#         aux_load_params: list[AuxParams] = list()
-
-#         # para cada set de datos de generación y carga de baterías principales y auxiliares
-#         # se calcula el nuevo valor restando la carga auxiliar a la generación principal y
-#         # generación auxiliar de la carga principal
-#         # usar neto de Gx-Lx y si es positivo usarlo en Gx y si es negativo en Lx
-#         for index, (prim_gen, aux_gen, prim_load, aux_load) in enumerate(
-#             zip(prim_gen_data, aux_gen_data, prim_load_data, aux_load_data)
-#         ):
-#             net_value = (prim_gen + aux_gen) - (prim_load + aux_load)
-#             new_gen_val = net_value if net_value > 0 else 0
-#             new_load_val = net_value if net_value < 0 else 0
-#             period_id = index + 1
-#             new_gen_values.append(TDataParams(new_gen_val, prim_gen_key.key_id, period_id))
-#             new_load_values.append(TDataParams(new_load_val, prim_load_key.key_id, period_id))
-
-#             aux_gen_params.append(
-#                 AuxParams(auxiliary_bat.object_id, auxiliary_bat.name, "Generation", period_id, aux_gen)
-#             )
-#             aux_load_params.append(AuxParams(auxiliary_bat.object_id, auxiliary_bat.name, "Load", period_id, aux_load))
-#             # logger.debug(
-#             #     f"new_gen_data: ({prim_gen_key.key_id}, {period_id}, {new_gen_val}) -- prim: {prim_gen}, aux: {aux_load}"
-#             # )
-
-#         return ProcessResult(new_gen_values, new_load_values, aux_gen_params, aux_load_params)
+        log_dir = base_dir / "Antecedentes" / "PostBESS"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        log_path = log_dir / "post_bess.log"
+        log_path.unlink(missing_ok=True)
+        return cls(base_folder=base_dir, zip_path=zip_path, accdb_path=accdb_path, log_path=log_path)
 
 
 def main() -> None:
@@ -207,9 +99,6 @@ def main() -> None:
         logger.info(f"WORKING ON {index}/{len_aux_bat}: {prim_bat.name}(_AUX)")
 
         process_results = bess_processor.process_bess(prim_bat, aux_bat)
-        # total_gen_values = len(process_results.new_gen_values)
-        # logger.info(f"new_gen: process {total_gen_values} total values")
-        # logger.info(f"new_load: process {len(process_results.new_load_values)} total values")
         accdb.insert_data(process_results.new_gen_values)
         accdb.insert_data(process_results.new_load_values)
         accdb.insert_data(process_results.aux_gen_new)

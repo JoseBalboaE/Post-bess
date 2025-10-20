@@ -10,11 +10,8 @@ from post_bess.api_plexos import ApiPlexos, TObject
 from post_bess.bess_logic import BessProcess
 
 
-def config_logger(path: Path) -> logging.Logger:
-    log_dir = path / "Antecedentes" / "PostBESS"
-    log_dir.mkdir(parents=True, exist_ok=True)
-    log_path = log_dir / "post_bess.log"
-    log_path.unlink(missing_ok=True)
+def config_logger(log_path: Path) -> logging.Logger:
+    assert not log_path.exists(), f"ERROR: ya existe log: {log_path}"
 
     # crear logger y formatter
     logger = logging.getLogger("Post-Proceso BESS")
@@ -46,9 +43,14 @@ class DirConfig:
     base_folder: Path
     zip_path: Path
     accdb_path: Path
+    log_path: Path
 
     @classmethod
     def from_dir(cls, dir_str: str) -> Self:
+        """
+        Creación de la clase que maneja los paths en base al string de entrada del código.
+        Si se necesita mantener una structura distinta hay que modificar este código.
+        """
         path: Path = Path(dir_str)
         assert path.exists(), f"ERROR: directory does not exists: {dir_str}"
         zip_path = path / path.name
@@ -58,7 +60,6 @@ class DirConfig:
         accdb_path = base_dir / "Antecedentes" / path.name
         accdb_path = accdb_path.with_suffix(".accdb")
         assert accdb_path.is_file(), f"ERROR: path is not file: {accdb_path}"
-        return cls(base_folder=base_dir, zip_path=zip_path, accdb_path=accdb_path)
 
         log_dir = base_dir / "Antecedentes" / "PostBESS"
         log_dir.mkdir(parents=True, exist_ok=True)
@@ -78,7 +79,7 @@ def main() -> None:
     args = parser.parse_args()
 
     pcp_dir = DirConfig.from_dir(args.dir)
-    logger = config_logger(pcp_dir.base_folder)
+    logger = config_logger(pcp_dir.log_path)
     logger.info(f"working on dir:  {pcp_dir.base_folder.name}")
     logger.info(f"working on file: {pcp_dir.zip_path.name}")
     logger.info(f"working on db:   {pcp_dir.accdb_path.name}")

@@ -1,4 +1,17 @@
-import pyodbc as od
+try:
+    import pyodbc as od
+except ImportError as exc:  # pragma: no cover - diagnostic path
+    import sys
+
+    hint = ""
+    if sys.executable.startswith("\\\\?\\UNC\\"):
+        hint = (
+            "\nConsejo: pyodbc puede fallar al cargarse desde rutas UNC. "
+            "Ejecuta el proyecto desde una unidad mapeada (por ejemplo E:\\) "
+            "o invoca la herramienta con `python -m post_bess` para evitar la resolución UNC."
+        )
+
+    raise ImportError(f"No se pudo cargar pyodbc ({exc}).{hint}") from exc
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Self, NamedTuple

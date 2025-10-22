@@ -5,7 +5,14 @@ build/
 dist/
 wheels/
 *.egg-info
+uv.lock
 
 # Virtual environments
 .venv
 *.log
+.uv-python
+.uv-cache
+
+#Carpetas con uv.exe
+scripts/
+

@@ -1,6 +1,5 @@
 import argparse
 import logging
-import sys
 from pathlib import Path
 from dataclasses import dataclass
 from typing import Self
@@ -39,31 +38,6 @@ def config_logger(log_path: Path) -> logging.Logger:
     return logger
 
 
-def _resolve_input_dir(dir_str: str) -> Path:
-    """
-    Work around Windows codepage issues when receiving paths with accented characters
-    from batch files saved without a compatible encoding.
-    """
-    path = Path(dir_str)
-    if path.exists():
-        return path
-
-    if sys.platform.startswith("win"):
-        for encoding in ("cp850", "cp437", "latin-1"):
-            try:
-                fixed = dir_str.encode(encoding).decode("utf-8")
-            except UnicodeDecodeError:
-                continue
-            if fixed == dir_str:
-                continue
-            fixed_path = Path(fixed)
-            if fixed_path.exists():
-                print(f"Ajustando ruta a: {fixed_path}")
-                return fixed_path
-
-    return path
-
-
 @dataclass
 class DirConfig:
     base_folder: Path
@@ -77,14 +51,15 @@ class DirConfig:
         Creación de la clase que maneja los paths en base al string de entrada del código.
         Si se necesita mantener una structura distinta hay que modificar este código.
         """
-        path: Path = _resolve_input_dir(dir_str)
+        path: Path = Path(dir_str)
         assert path.exists(), f"ERROR: directory does not exists: {dir_str}"
         zip_path = (path / path.name).with_suffix(".zip")
         assert zip_path.is_file(), f"ERROR: path is not file: {zip_path}"
-        accdb_path = (path / path.name).with_suffix(".accdb")
+        accdb_base = path.parents[1]
+        accdb_path = (accdb_base / path.name).with_suffix(".accdb")
         assert accdb_path.is_file(), f"ERROR: path is not file: {accdb_path}"
 
-        log_dir = path / "PostBESS"
+        log_dir = accdb_base / "PostBESS"
         log_dir.mkdir(parents=True, exist_ok=True)
         log_path = log_dir / "post_bess.log"
         log_path.unlink(missing_ok=True)

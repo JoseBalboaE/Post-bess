@@ -4,6 +4,9 @@ from pathlib import Path
 from typing import NamedTuple, Self
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
+import logging
+
+logger = logging.getLogger("Post-Proceso BESS")
 
 # XML_NAME: str = r"Model PRGdia_Full_Definitivo Solution.xml"
 XML_NAME: str = r"Model PRGdia_Full_Definitivo_BAT_AUX_otraPROP Solution.xml"
@@ -255,17 +258,18 @@ class ApiPlexos:
         assert len(prop_element) == 1, f"ERROR: no property: {prop_name} for collection: {coll.name}"
         return TProperty.from_element(prop_element[0])
 
-    def get_key(self, prop: TProperty, mem: TMembership) -> TKey:
+    def get_key(self, prop: TProperty, mem: TMembership, period_type_id: int = 0) -> TKey:
         search_xpath = (
             ".//{*}t_key"
             # filtrar tabla t_key en base al membership_id y
             # la property_id
             f"[{{*}}membership_id='{mem.membership_id}']"
             f"[{{*}}property_id='{prop.property_id}']"
+            f"[{{*}}period_type_id='{period_type_id}']"
         )
         key_element = self.xml.findall(search_xpath)
         assert len(key_element) == 1, (
-            f"ERROR: more than 1 key for property: {prop.name} and membership: {mem.membership_id}"
+            f"ERROR: more than 1 key for property: {prop.property_id} and membership: {mem.membership_id}"
         )
         return TKey.from_element(key_element[0])
 

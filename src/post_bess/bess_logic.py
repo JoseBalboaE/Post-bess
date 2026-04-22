@@ -126,6 +126,9 @@ class BessProcess:
         end_data = time.perf_counter()
         logger.debug(f"BESS LOGIC -- elapsed time for getting data: {end_data - end_keys:.1f} seconds")
 
+        # GET offest
+        offset: int = self.plx.get_offset()
+
         # Todos los largos deben calzar
         assert len(prim_gen_data) == len(aux_gen_data), "ERROR: primary data and auxiliary data with different length"
         assert len(prim_load_data) == len(aux_load_data), "ERROR: primary data and auxiliary data with different length"
@@ -151,7 +154,7 @@ class BessProcess:
             net_value = (prim_gen + aux_gen) - (prim_load + aux_load)
             new_gen_val = net_value if net_value > 0 else 0
             new_load_val = -net_value if net_value < 0 else 0
-            period_id = index + 1
+            period_id = index + 1 + offset
             new_gen_values.append(TDataParams(new_gen_val, prim_gen_key.key_id, period_id))
             new_load_values.append(TDataParams(new_load_val, prim_load_key.key_id, period_id))
             aux_gen_new.append(TDataParams(0.0, aux_gen_key.key_id, period_id))

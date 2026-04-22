@@ -1,10 +1,8 @@
 @echo off
-setlocal
 
 echo iniciando test...
-set "PY_CMD=python"
-where py >nul 2>nul && set "PY_CMD=py"
+echo test PCP
+uv run post-bess "C:\Users\felipe.bastidas\test\post-bess\Prg 20251024\Datos\Model PRGdia_Full_Definitivo Solution"
 
-%PY_CMD% -m uv run python -m post_bess "E:\10 Estudios\08-Ajuste modelación BESS\Datos_EE\Model PRGdia_Full_Definitivo_BAT_AUX_otraPROP Solution"
-
-endlocal
+echo test PID
+uv run post-bess "C:\Users\felipe.bastidas\test\post-bess\PID 20251024_06\Datos\Model PRGdia_Full_Definitivo_PID Solution"

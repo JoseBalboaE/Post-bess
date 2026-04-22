@@ -151,6 +151,15 @@ class TKeyIndex(NamedTuple):
         )
 
 
+class TPhase(NamedTuple):
+    interval_id: int
+    period_id: int
+
+    @classmethod
+    def from_element(cls, element: ET.Element) -> Self:
+        return cls(interval_id=int(element.findtext("{*}interval_id")), period_id=int(element.findtext("{*}period_id")))
+
+
 @dataclass
 class ApiPlexos:
     xml: ET.Element
@@ -282,7 +291,14 @@ class ApiPlexos:
         key_index_element = self.xml.findall(search_xpath)
         assert len(key_index_element) == 1, f"ERROR: more than 1 key_index result for key: {key.key_id}"
         key_index = TKeyIndex.from_element(key_index_element[0])
-        start = key_index.period_offset // 8 + key_index.position // 8
+        start = key_index.position // 8
         end = start + key_index.length
         data = self.bin[start:end]
         return data.tolist()
+
+    def get_offset(self) -> int:
+        search_xpath = ".//{*}t_phase_4"
+        phase_element = self.xml.findall(search_xpath)
+        period_list: list[int] = [int(elem.findtext("{*}period_id")) for elem in phase_element]
+        offset: int = min(period_list) - 1
+        return offset
